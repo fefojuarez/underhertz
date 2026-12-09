@@ -83,6 +83,11 @@ body {
 }
 
 /* ── SETUP SCREEN ── */
+#licOverlay {
+  position:fixed; inset:0; background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  z-index:9400;
+}
 #setupScreen {
   position:fixed; inset:0; background:var(--bg);
   display:flex; align-items:center; justify-content:center;
@@ -736,6 +741,24 @@ body {
 </head>
 <body>
 
+<!-- ══ LICENCIA DEL EVENTO ══ -->
+<div id="licOverlay" style="display:none;">
+  <div class="setup-box">
+    <div class="setup-top">
+      <div class="setup-logo">UNDERHERTZ</div>
+      <div class="setup-subtitle" id="licTitle">VALIDANDO EVENTO</div>
+    </div>
+    <div class="setup-body">
+      <div id="licMsg" style="font-size:13px;line-height:1.7;color:var(--gray-light);margin-bottom:14px;"></div>
+      <div id="licForm" style="display:none;">
+        <input class="setup-input" id="licCode" placeholder="Ej: K7PQ-29XM" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:18px;" onkeydown="if(event.key==='Enter')submitLicCode()">
+        <button class="setup-btn" onclick="submitLicCode()">HABILITAR →</button>
+        <div class="pin-error" id="licError" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ══ SETUP SCREEN ══ -->
 <div id="setupScreen">
   <div class="setup-box">
@@ -754,7 +777,7 @@ body {
       <div id="setupPinHint" style="display:none;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gray-light);margin:4px 0 12px;">🔒 Al ingresar se te pide tu PIN personal</div>
 
       <div class="firebase-note" id="setupConn">⏳ CONECTANDO CON EL SERVIDOR…</div>
-      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray);text-align:right;margin-top:6px;">VERSIÓN v2026.11.22</div>
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray);text-align:right;margin-top:6px;">VERSIÓN v2026.12.09</div>
 
       <button class="setup-btn" style="margin-top:16px;" onclick="startSession()">INGRESAR AL SISTEMA →</button>
     </div>
@@ -766,7 +789,7 @@ body {
   <div style="display:flex;align-items:center;gap:10px;">
     <div class="top-logo">UH<span>.</span></div>
     <div class="top-barra" id="topBarraName">BARRA 1</div>
-    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gray);white-space:nowrap;" title="Versión del sistema">v2026.11.22</div>
+    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gray);white-space:nowrap;" title="Versión del sistema">v2026.12.09</div>
   </div>
   <div class="top-event" id="topEventName">—</div>
   <div style="display:flex;align-items:center;gap:12px;">
@@ -1071,7 +1094,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function setOperator(user, nombre) {
-  SESSION.operador = user ? user.nombre : nombre;
+  const nuevo = user ? user.nombre : nombre;
+  if (nuevo !== SESSION.operador) SESSION.turnoDesde = new Date().toISOString();
+  SESSION.operador = nuevo;
   SESSION.userId = user ? user.id : null;
   SESSION.rol = user ? user.rol : 'operador';
   const el = document.getElementById('topOperador');
@@ -1528,6 +1553,7 @@ function watchConnection() {
   watchConnection._done = true;
   window._onValue(window._ref(window._db, '.info/serverTimeOffset'), snap => {
     window._srvOffset = Number(snap.val()) || 0;
+    if (typeof renderLicGate === 'function') renderLicGate();
   });
   window._onValue(window._ref(window._db, '.info/connected'), snap => {
     const was = fbConnected;
@@ -1544,9 +1570,106 @@ function registerBarraPresence() {
     const key = SESSION.barra.replace(/[^a-zA-Z0-9]/g, '_');
     const r = window._ref(window._db, 'vorynq/barras/' + key);
     window._onDisconnect(r).update({ online: false, lastSeen: new Date().toISOString() });
-    window._update(r, { name: SESSION.barra, operador: SESSION.operador, online: true, lastSeen: new Date().toISOString() });
+    window._update(r, {
+      name: SESSION.barra, operador: SESSION.operador, online: true, lastSeen: new Date().toISOString(),
+      // Quién está operando la caja (para el panel)
+      userId: SESSION.userId || null, rol: SESSION.rol || 'operador', turnoDesde: SESSION.turnoDesde || new Date().toISOString(),
+    });
   } catch(e) { console.error(e); }
 }
+
+// ═══════════════════════════════════════════════
+// LICENCIA DEL EVENTO (alquiler)
+// El sistema solo funciona entre el horario "desde" y "hasta" de la licencia
+// que crea el dueño, y cada equipo tiene que ingresar el código del evento.
+// Las reglas de Firebase también bloquean cualquier venta fuera de ese horario.
+// ═══════════════════════════════════════════════
+let LIC = null, LIC_LOADED = false;
+try { LIC = JSON.parse(localStorage.getItem('vq_licencia') || 'null'); LIC_LOADED = !!LIC; } catch(e) { LIC = null; }
+const srvNow = () => Date.now() + (window._srvOffset || 0);
+function licStatus() {
+  if (!LIC || !LIC.id) return LIC_LOADED ? 'none' : 'loading';
+  const n = srvNow();
+  if (n < LIC.desde) return 'early';
+  if (n > LIC.hasta) return 'ended';
+  return 'active';
+}
+function licCodeOk() { return !!(LIC && LIC.id && localStorage.getItem('vq_licOk_' + LIC.id) === '1'); }
+function licIsUsable() { return licStatus() === 'active' && licCodeOk(); }
+const fmtFechaHora = t => t ? new Date(t).toLocaleString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function hashLicCode(code) { return hashPin('lic:' + normCode(code)); }
+
+function watchLicencia() {
+  if (!window._firebaseReady || watchLicencia._done) return;
+  watchLicencia._done = true;
+  window._onValue(window._ref(window._db, 'vorynq/licencia'), snap => {
+    LIC = snap.val() || null;
+    LIC_LOADED = true;
+    try { localStorage.setItem('vq_licencia', JSON.stringify(LIC)); } catch(e) {}
+    renderLicGate();
+  });
+}
+if (window._firebaseReady) watchLicencia();
+else document.addEventListener('firebaseReady', watchLicencia);
+document.addEventListener('DOMContentLoaded', renderLicGate);
+setInterval(renderLicGate, 30000);
+// Si no hay conexión ni copia guardada, a los 10 s se informa
+setTimeout(() => { if (!LIC_LOADED) { LIC_LOADED = true; renderLicGate(); } }, 10000);
+
+function renderLicGate() {
+  const ov = document.getElementById('licOverlay');
+  if (!ov) return;
+  const st = licStatus();
+  const msg = document.getElementById('licMsg');
+  const form = document.getElementById('licForm');
+  const title = document.getElementById('licTitle');
+  const ev = LIC ? `<b>${escHtml(LIC.evento || '')}</b>${LIC.cliente ? ' · ' + escHtml(LIC.cliente) : ''}` : '';
+  form.style.display = 'none';
+  if (st === 'active' && licCodeOk()) { ov.style.display = 'none'; return; }
+  ov.style.display = 'flex';
+  if (st === 'loading') { title.textContent = 'VALIDANDO EVENTO'; msg.innerHTML = '⏳ Conectando con el servidor para validar el evento…'; }
+  else if (st === 'none') { title.textContent = 'SIN EVENTO HABILITADO'; msg.innerHTML = 'Este sistema no tiene un evento habilitado.<br>Contactá al proveedor del sistema.'; }
+  else if (st === 'early') { title.textContent = 'EVENTO PROGRAMADO'; msg.innerHTML = `${ev}<br>El sistema se habilita el <b>${fmtFechaHora(LIC.desde)}</b>.`; }
+  else if (st === 'ended') {
+    title.textContent = 'EVENTO FINALIZADO';
+    msg.innerHTML = `${ev}<br>El período de uso terminó el <b>${fmtFechaHora(LIC.hasta)}</b>.<br>Para volver a usar el sistema contactá al proveedor.`;
+    // Si estaba vendiendo, se corta la operación
+    if (cart.length) clearCart();
+    document.getElementById('panelOverlay').classList.remove('open');
+  } else {
+    title.textContent = 'CÓDIGO DEL EVENTO';
+    msg.innerHTML = `${ev}<br>Habilitado hasta el <b>${fmtFechaHora(LIC.hasta)}</b>.<br>Ingresá el código que te dio el proveedor:`;
+    form.style.display = 'block';
+    setTimeout(() => { const i = document.getElementById('licCode'); if (i && document.activeElement !== i) i.focus(); }, 50);
+  }
+}
+
+async function submitLicCode() {
+  const inp = document.getElementById('licCode');
+  const err = document.getElementById('licError');
+  if (!LIC || licStatus() !== 'active') { renderLicGate(); return; }
+  if (!normCode(inp.value)) { err.textContent = 'INGRESÁ EL CÓDIGO'; return; }
+  if ((await hashLicCode(inp.value)) === LIC.codigoHash) {
+    try { localStorage.setItem('vq_licOk_' + LIC.id, '1'); } catch(e) {}
+    err.textContent = ''; inp.value = '';
+    renderLicGate();
+    showToast('✓ EVENTO HABILITADO', 'green');
+  } else {
+    err.textContent = 'CÓDIGO INCORRECTO';
+    inp.select();
+  }
+}
+
+// Usuarios: se cargan apenas abre la página (antes de ingresar), así un equipo
+// nuevo ya puede entrar con PIN sin haber iniciado una sesión antes.
+function watchUsers() {
+  if (!window._firebaseReady || watchUsers._done) return;
+  watchUsers._done = true;
+  window._onValue(window._ref(window._db, 'vorynq/config/usuarios'), snap => setUsers(snap.val() || {}));
+}
+if (window._firebaseReady) watchUsers();
+else document.addEventListener('firebaseReady', watchUsers);
 
 // Estado inicial (antes de que cargue Firebase)
 document.addEventListener('DOMContentLoaded', renderConnStatus);
@@ -1910,6 +2033,7 @@ function stockDeltasForItems(items, sign) {
 // ═══════════════════════════════════════════════
 function processCheckout() {
   if (!cart.length) return;
+  if (!licIsUsable()) { renderLicGate(); showToast('⚠ EL EVENTO NO ESTÁ HABILITADO', 'red'); return; }
 
   const isOrg = !!SESSION.selectedOrg;
   const total = getCartTotal();

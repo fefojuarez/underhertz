@@ -163,6 +163,31 @@ body.viewing .live-only{display:none !important;}
 .arq-diff.ok{color:var(--green);} .arq-diff.bad{color:var(--red);} .arq-diff.warn{color:var(--orange);}
 .arq-total{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:10px 14px;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);}
 .arq-total.ok b{color:var(--green);} .arq-total.bad b{color:var(--red);} .arq-total.warn b{color:var(--orange);}
+.op-box{margin:8px 0 6px;padding:8px 10px;background:rgba(0,85,255,0.08);border:1px solid rgba(0,85,255,0.25);}
+.op-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;}
+.op-meta{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray-light);margin-top:3px;}
+.op-role{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;padding:1px 6px;border:1px solid rgba(255,255,255,0.15);color:var(--cyan);}
+.op-role.enc{color:var(--orange);border-color:rgba(255,136,0,0.4);}
+.op-box.off{background:rgba(255,34,68,0.06);border-color:rgba(255,34,68,0.25);}
+#licScreen{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:9100;}
+.lic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.lic-card{background:var(--surface);border:1px solid var(--border);padding:14px 16px;}
+.lic-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--gray-light);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lic-badge{padding:2px 8px;border:1px solid;font-size:8px;}
+.lic-badge.ok{color:var(--green);border-color:rgba(0,204,102,0.4);} .lic-badge.warn{color:var(--orange);border-color:rgba(255,136,0,0.4);} .lic-badge.bad{color:var(--red);border-color:rgba(255,34,68,0.4);}
+.lic-big{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;}
+.lic-code{font-family:'DM Mono',monospace;font-size:26px;letter-spacing:6px;color:var(--cyan);margin:10px 0;}
+.lic-actions{display:flex;gap:6px;flex-wrap:wrap;}
+.lic-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.lic-form{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;}
+.lic-l{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray-light);display:block;margin-bottom:4px;}
+.lic-chk{display:block;font-size:12px;color:var(--gray-light);margin:6px 0;cursor:pointer;}
+.owner-only{display:none;}
+body.is-owner .owner-only{display:block;}
+#roBanner:empty{display:none;}
+#roBanner{background:var(--red);color:white;padding:9px 20px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;}
+body.readonly #zeroSalesBtn,body.readonly #resetBtn,body.readonly #zeroStockBtn,body.readonly #archiveBtn,body.readonly .del-btn{display:none !important;}
+@media(max-width:768px){.lic-grid,.lic-form{grid-template-columns:1fr;}}
 .no-data{padding:20px;text-align:center;font-family:'DM Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:2px;}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);padding:10px 22px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;z-index:9999;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;pointer-events:none;background:var(--blue);color:white;}
 .toast.show{transform:translateX(-50%) translateY(0);}
@@ -200,15 +225,31 @@ body.viewing .live-only{display:none !important;}
   </div>
 </div>
 
+<div id="licScreen">
+  <div class="pin-box" style="width:min(380px,92vw);">
+    <div class="pin-top"><div class="pin-logo">UNDERHERTZ</div><div class="pin-sub" id="licScrTitle">EVENTO</div></div>
+    <div class="pin-body">
+      <div id="licScrMsg" style="font-size:13px;line-height:1.7;color:var(--gray-light);margin-bottom:14px;"></div>
+      <div id="licScrForm" style="display:none;">
+        <input class="login-input" id="licScrCode" placeholder="Ej: K7PQ-29XM" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:16px;">
+        <button class="login-btn" id="licScrBtn">HABILITAR</button>
+        <div class="pin-error" id="licScrErr"></div>
+      </div>
+      <div class="legacy-link" id="licScrLogout" style="color:var(--gray-light);">CERRAR SESIÓN</div>
+    </div>
+  </div>
+</div>
+
 <div id="dashboard">
   <div class="top-bar">
     <div class="top-logo">UNDER<span>HERTZ</span></div>
     <div class="live-badge" id="liveBadge"><div class="live-dot"></div><span id="liveText">CONECTANDO</span></div>
     <div style="display:flex;align-items:center;gap:14px;">
       <div class="session-box"><span id="sessionEmail"></span><button id="logoutBtn">CERRAR SESIÓN</button></div>
-      <div style="text-align:right;"><div class="top-time" id="lastUpdate">Conectando...</div><div class="top-time" style="color:var(--gray);">v2026.11.22</div></div>
+      <div style="text-align:right;"><div class="top-time" id="lastUpdate">Conectando...</div><div class="top-time" style="color:var(--gray);">v2026.12.09</div></div>
     </div>
   </div>
+  <div id="roBanner"></div>
   <div class="view-banner" id="viewBanner"><span>📚 VIENDO HISTORIAL: <b id="viewName"></b> · los datos no cambian</span><button id="backLive">← VOLVER A EN VIVO</button></div>
   <div class="body">
     <div class="hero-stats">
@@ -217,6 +258,7 @@ body.viewing .live-only{display:none !important;}
       <div class="hstat o"><div class="hstat-label">Retiros</div><div class="hstat-val o" id="totalRetiros">$0</div><div class="hstat-sub">del efectivo</div></div>
       <div class="hstat c"><div class="hstat-label">Consumos org.</div><div class="hstat-val c" id="totalOrg">0</div><div class="hstat-sub">sin cargo</div></div>
     </div>
+    <div class="section owner-only" id="licSection"><div class="sec-title">🔑 Licencia del evento (solo dueño)</div><div id="licBox"><div class="no-data">Cargando...</div></div></div>
     <div class="section"><div class="sec-title">💰 Recaudación por barra</div><div class="barras-grid" id="barrasGrid"><div class="no-data">Esperando datos...</div></div></div>
     <div class="section"><div class="sec-title">⏱ Ventas por hora</div>
       <div class="chart-box">
@@ -293,10 +335,10 @@ function showToast(msg,type=''){
 
 <!-- Firebase module script - ALL firebase logic here -->
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { getDatabase, ref, onValue, remove, set, update, get, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword }
   from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 
 const firebaseConfig = {
@@ -368,6 +410,187 @@ const pagoKey = s => s.organizer ? 'organizador' : (s.paymentMethod || 'efectivo
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST = { sales: [], retiros: [], products: {}, stock: {}, barras: {}, arqueos: [] };   // lo que se muestra
 const LIVE = { sales: [], retiros: [], products: {}, stock: {}, arqueos: [] };             // datos en vivo
+// ══════════════════════════════════════════════
+// LICENCIA DEL EVENTO (alquiler)
+// Dueño: crea la licencia (cliente, evento, horario), genera el código y
+// habilita a los organizadores del cliente. Cliente: solo entra durante el
+// horario de su licencia y con el código; después queda en solo lectura 3 días.
+// ══════════════════════════════════════════════
+const GRACIA_MS = 3 * 24 * 3600 * 1000;
+const emailKey = e => String(e || '').toLowerCase().replace(/\./g, ',');
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function sha256(txt){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+const hashLicCode = code => sha256('vorynq:lic:' + normCode(code));
+const fmtFH = t => t ? new Date(t).toLocaleString('es-AR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}) : '—';
+let ROLE = 'admin', LICD = null, LICS = {}, ADMINS = {};
+// Hora del servidor (no depende del reloj de la computadora)
+let SRV_OFF = 0;
+await new Promise(res => { const t = setTimeout(res, 1500); onValue(ref(db,'.info/serverTimeOffset'), sn => { SRV_OFF = Number(sn.val()) || 0; clearTimeout(t); res(); }); });
+const srvNow = () => Date.now() + SRV_OFF;
+function licState(l, t){ t = t || srvNow(); if (!l || !l.id) return 'none'; if (t < l.desde) return 'early'; if (t <= l.hasta) return 'active'; if (t <= l.hasta + GRACIA_MS) return 'readonly'; return 'expired'; }
+
+// ¿Es el dueño? Solo el dueño puede leer la lista de licencias.
+try { await get(ref(db,'vorynq/licencias')); ROLE = 'owner'; } catch(e) { ROLE = 'admin'; }
+if (window._legacyOk) ROLE = 'owner';
+try { LICD = (await get(ref(db,'vorynq/licencia'))).val(); } catch(e) { LICD = null; }
+document.body.classList.toggle('is-owner', ROLE === 'owner');
+
+function licScreen(title, html, withCode){
+  document.getElementById('dashboard').style.display = 'none';
+  const sc = document.getElementById('licScreen');
+  sc.style.display = 'flex';
+  document.getElementById('licScrTitle').textContent = title;
+  document.getElementById('licScrMsg').innerHTML = html;
+  document.getElementById('licScrForm').style.display = withCode ? 'block' : 'none';
+}
+document.getElementById('licScrLogout').addEventListener('click', async () => { try { await signOut(auth); } catch(e) {} location.reload(); });
+
+if (ROLE !== 'owner') {
+  await new Promise(async resolve => {
+    const email = (window._authUser && window._authUser.email) || '';
+    let enabled = false;
+    try { enabled = (await get(ref(db,'vorynq/admins/'+emailKey(email)))).exists(); } catch(e) { enabled = false; }
+    const st = licState(LICD);
+    const ev = LICD ? `<b>${esc(LICD.evento||'')}</b>${LICD.cliente?' · '+esc(LICD.cliente):''}<br>` : '';
+    if (!enabled) return licScreen('USUARIO NO HABILITADO', `El usuario <b>${esc(email)}</b> no está habilitado para el evento actual.<br>Contactá al proveedor del sistema.`);
+    if (st === 'none') return licScreen('SIN EVENTO HABILITADO', 'No hay un evento habilitado en este momento.<br>Contactá al proveedor del sistema.');
+    if (st === 'early') return licScreen('EVENTO PROGRAMADO', `${ev}El panel se habilita el <b>${fmtFH(LICD.desde)}</b>.`);
+    if (st === 'expired') return licScreen('EVENTO FINALIZADO', `${ev}El período de uso terminó el <b>${fmtFH(LICD.hasta)}</b>.<br>Para volver a usar el sistema contactá al proveedor.`);
+    const done = () => {
+      document.getElementById('licScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      resolve();
+    };
+    if (localStorage.getItem('vq_licOk_' + LICD.id) === '1') return done();
+    licScreen('CÓDIGO DEL EVENTO', `${ev}Ingresá el código que te dio el proveedor:`, true);
+    const inp = document.getElementById('licScrCode'), err = document.getElementById('licScrErr');
+    const go = async () => {
+      if ((await hashLicCode(inp.value)) === LICD.codigoHash) { try { localStorage.setItem('vq_licOk_' + LICD.id, '1'); } catch(e) {} done(); }
+      else { err.textContent = 'CÓDIGO INCORRECTO'; inp.select(); }
+    };
+    document.getElementById('licScrBtn').addEventListener('click', go);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+
+// Cambios de la licencia en vivo (el dueño puede extenderla o cortarla)
+function applyLicMode(){
+  if (ROLE === 'owner') { document.body.classList.remove('readonly'); return; }
+  const st = licState(LICD);
+  if (st === 'expired' || st === 'none' || st === 'early') { location.reload(); return; }
+  const ro = st === 'readonly';
+  document.body.classList.toggle('readonly', ro);
+  document.getElementById('roBanner').innerHTML = ro ? `🔒 EVENTO FINALIZADO EL ${fmtFH(LICD.hasta).toUpperCase()} · SOLO LECTURA · PODÉS VER Y EXPORTAR HASTA EL ${fmtFH(LICD.hasta + GRACIA_MS).toUpperCase()}` : '';
+}
+onValue(ref(db,'vorynq/licencia'), snap => { LICD = snap.val(); applyLicMode(); if (ROLE === 'owner') renderLicBox(); });
+setInterval(applyLicMode, 30000);
+
+// ── Panel del dueño ──
+function genCode(){
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; const r = crypto.getRandomValues(new Uint32Array(8));
+  const c = Array.from(r).map(x => A[x % A.length]).join(''); return c.slice(0,4) + '-' + c.slice(4);
+}
+const toLocalInput = t => { const d = new Date(t - new Date(t).getTimezoneOffset()*60000); return d.toISOString().slice(0,16); };
+if (ROLE === 'owner') {
+  onValue(ref(db,'vorynq/licencias'), s => { LICS = s.val() || {}; renderLicBox(); });
+  onValue(ref(db,'vorynq/admins'), s => { ADMINS = s.val() || {}; renderLicBox(); });
+}
+function renderLicBox(){
+  const el = document.getElementById('licBox'); if (!el || ROLE !== 'owner') return;
+  const st = licState(LICD);
+  const badge = { none:['SIN LICENCIA','warn'], early:['PROGRAMADA','warn'], active:['ACTIVA','ok'], readonly:['FINALIZADA · SOLO LECTURA','bad'], expired:['FINALIZADA','bad'] }[st];
+  const full = LICD && LICS[LICD.id] ? LICS[LICD.id] : null;
+  const admins = Object.values(ADMINS || {}).filter(Boolean);
+  const hist = Object.values(LICS).filter(Boolean).sort((a,b)=>(b.desde||0)-(a.desde||0));
+  const now = Date.now(), d0 = new Date(); d0.setHours(20,0,0,0); const d1 = new Date(d0.getTime() + 10*3600000);
+  el.innerHTML = `
+    <div class="lic-grid">
+      <div class="lic-card">
+        <div class="lic-label">LICENCIA ACTUAL <span class="lic-badge ${badge[1]}">${badge[0]}</span></div>
+        ${LICD && LICD.id ? `
+          <div class="lic-big">${esc(LICD.evento||'')}</div>
+          <div class="mgmt-meta">Cliente: ${esc(LICD.cliente||'—')}</div>
+          <div class="mgmt-meta">Desde ${fmtFH(LICD.desde)} · hasta ${fmtFH(LICD.hasta)}</div>
+          <div class="lic-code">${full && full.codigo ? esc(full.codigo) : '—'}</div>
+          <div class="lic-actions">
+            <button class="hist-btn" id="licCopy">COPIAR CÓDIGO</button>
+            <button class="hist-btn" id="licExt">+2 HORAS</button>
+            <button class="del-btn" id="licEnd">FINALIZAR AHORA</button>
+          </div>` : '<div class="mgmt-meta">No hay licencia. Creá una abajo para habilitar el sistema.</div>'}
+      </div>
+      <div class="lic-card">
+        <div class="lic-label">ORGANIZADORES DEL CLIENTE (ACCESO AL PANEL)</div>
+        ${admins.length ? admins.map(a => `<div class="lic-row"><span>${esc(a.email)}</span><button class="del-btn" data-unadm="${esc(emailKey(a.email))}">✕</button></div>`).join('') : '<div class="mgmt-meta">Nadie habilitado todavía.</div>'}
+        <input class="login-input" id="admEmail" type="email" placeholder="Email del organizador">
+        <input class="login-input" id="admPass" type="text" placeholder="Contraseña nueva (mín. 6) · vacío si ya tiene cuenta">
+        <button class="hist-btn" id="admAdd" style="width:100%;">HABILITAR ORGANIZADOR</button>
+      </div>
+    </div>
+    <div class="lic-card" style="margin-top:8px;">
+      <div class="lic-label">NUEVA LICENCIA (NUEVO ALQUILER)</div>
+      <div class="lic-form">
+        <div><label class="lic-l">Cliente</label><input class="login-input" id="nlCliente" placeholder="Ej: Productora X"></div>
+        <div><label class="lic-l">Evento</label><input class="login-input" id="nlEvento" placeholder="Ej: Fiesta Aquelarre"></div>
+        <div><label class="lic-l">Habilitado desde</label><input class="login-input" id="nlDesde" type="datetime-local" value="${toLocalInput(d0.getTime())}"></div>
+        <div><label class="lic-l">Habilitado hasta</label><input class="login-input" id="nlHasta" type="datetime-local" value="${toLocalInput(d1.getTime())}"></div>
+      </div>
+      <label class="lic-chk"><input type="checkbox" id="nlLimpiar" checked> Empezar de cero: borra ventas, retiros, arqueos, barras y PIN del alquiler anterior (antes se guarda en tu historial)</label>
+      <label class="lic-chk"><input type="checkbox" id="nlAdmins" checked> Quitar a los organizadores del alquiler anterior</label>
+      <label class="lic-chk"><input type="checkbox" id="nlCarta"> Borrar también la carta y el stock</label>
+      <button class="export-btn" id="nlCrear">🔑 CREAR LICENCIA Y GENERAR CÓDIGO</button>
+    </div>
+    ${hist.length ? `<div class="lic-card" style="margin-top:8px;"><div class="lic-label">LICENCIAS ANTERIORES</div>
+      ${hist.map(l => `<div class="lic-row"><span><b>${esc(l.evento||'')}</b> · ${esc(l.cliente||'')} · ${fmtFH(l.desde)} → ${fmtFH(l.hasta)}</span><span class="mgmt-meta">${esc(l.codigo||'')}</span></div>`).join('')}</div>` : ''}`;
+  const $ = id => document.getElementById(id);
+  if ($('licCopy')) $('licCopy').onclick = async () => { try { await navigator.clipboard.writeText(full.codigo); showToast('✓ CÓDIGO COPIADO','green'); } catch(e) { prompt('Código del evento:', full.codigo); } };
+  if ($('licExt')) $('licExt').onclick = async () => { const h = Math.max(LICD.hasta, srvNow()) + 2*3600000; await update(ref(db,'vorynq/licencia'),{hasta:h}); await update(ref(db,'vorynq/licencias/'+LICD.id),{hasta:h}); showToast('✓ EXTENDIDA HASTA '+fmtFH(h).toUpperCase(),'green'); };
+  if ($('licEnd')) $('licEnd').onclick = async () => { if (!confirm('¿Finalizar el evento ahora?\n\nLas barras dejan de vender en este momento y el cliente queda en solo lectura 3 días.')) return; const h = srvNow(); await update(ref(db,'vorynq/licencia'),{hasta:h}); await update(ref(db,'vorynq/licencias/'+LICD.id),{hasta:h}); showToast('✓ EVENTO FINALIZADO','green'); };
+  el.querySelectorAll('[data-unadm]').forEach(b => b.onclick = async () => { if (!confirm('¿Quitar el acceso a este organizador?')) return; await remove(ref(db,'vorynq/admins/'+b.dataset.unadm)); });
+  $('admAdd').onclick = addOrganizer;
+  $('nlCrear').onclick = createLicense;
+}
+async function addOrganizer(){
+  const email = document.getElementById('admEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('admPass').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('⚠ EMAIL INVÁLIDO',''); return; }
+  if (pass) {
+    // Se crea la cuenta con una conexión aparte, sin cerrar tu sesión
+    const sec = initializeApp(firebaseConfig, 'alta-' + Date.now());
+    const sa = getAuth(sec);
+    try { await createUserWithEmailAndPassword(sa, email, pass); }
+    catch(e) {
+      const code = (e && e.code) || '';
+      if (!/email-already-in-use/.test(code)) { alert('No se pudo crear la cuenta: ' + (/weak-password/.test(code) ? 'la contraseña tiene que tener al menos 6 caracteres' : code || e.message)); return; }
+    } finally { try { await signOut(sa); } catch(e) {} try { await deleteApp(sec); } catch(e) {} }
+  }
+  await set(ref(db,'vorynq/admins/'+emailKey(email)), { email, agregado: Date.now() });
+  showToast('✓ ' + email.toUpperCase() + ' HABILITADO','green');
+}
+async function createLicense(){
+  const $ = id => document.getElementById(id);
+  const cliente = $('nlCliente').value.trim(), evento = $('nlEvento').value.trim();
+  const desde = new Date($('nlDesde').value).getTime(), hasta = new Date($('nlHasta').value).getTime();
+  if (!evento) { showToast('⚠ PONELE NOMBRE AL EVENTO',''); return; }
+  if (!desde || !hasta || hasta <= desde) { showToast('⚠ REVISÁ EL HORARIO: "HASTA" TIENE QUE SER DESPUÉS DE "DESDE"',''); return; }
+  const limpiar = $('nlLimpiar').checked, quitarAdm = $('nlAdmins').checked, carta = $('nlCarta').checked;
+  if (!confirm(`¿Crear la licencia para "${evento}"?\n\n${fmtFH(desde)} → ${fmtFH(hasta)}\n\nLa licencia actual se reemplaza.${limpiar ? '\nSe borran las ventas, retiros, arqueos, barras y PIN del alquiler anterior.' : ''}${carta ? '\nTambién se borra la carta.' : ''}`)) return;
+  try {
+    if (limpiar) {
+      if (!(await askAndArchive())) return;
+      await set(ref(db,'vorynq/sales'),null); await set(ref(db,'vorynq/retiros'),null); await set(ref(db,'vorynq/arqueos'),null);
+      await set(ref(db,'vorynq/barras'),null); await set(ref(db,'vorynq/config/usuarios'),null);
+      await update(ref(db,'vorynq/config'),{resetAt:serverTimestamp()});
+    }
+    if (carta) { await set(ref(db,'vorynq/products'),null); await set(ref(db,'vorynq/stock'),null); }
+    if (quitarAdm) await set(ref(db,'vorynq/admins'),null);
+    const codigo = genCode(), id = 'lic' + Date.now();
+    await set(ref(db,'vorynq/licencias/'+id), { id, cliente, evento, desde, hasta, codigo, creada: Date.now() });
+    await set(ref(db,'vorynq/licencia'), { id, cliente, evento, desde, hasta, codigoHash: await hashLicCode(codigo) });
+    alert(`✓ LICENCIA CREADA\n\nEvento: ${evento}\nHabilitado: ${fmtFH(desde)} → ${fmtFH(hasta)}\n\nCÓDIGO DEL EVENTO: ${codigo}\n\nPasale este código al cliente: se ingresa una vez en cada barra y en el panel.`);
+  } catch(e) { alert('⚠ No se pudo crear la licencia: ' + e.message); }
+}
+
 
 function touch(){
   document.getElementById('lastUpdate').textContent='Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -419,12 +642,14 @@ function renderSales(){
   document.getElementById('ventasSub').textContent = 'transacciones' + (anuladas ? ' · ' + anuladas + ' anuladas' : '');
   document.getElementById('totalOrg').textContent = valid.filter(s=>s.organizer).length;
 
+  // En vivo también se muestran las barras conectadas que todavía no vendieron
+  if (!VIEW) Object.values(ST.barras||{}).forEach(b => { if (b && b.name && b.online !== false && !barras[b.name]) barras[b.name] = { total:0, count:0, byMethod:{} }; });
   const el = document.getElementById('barrasGrid');
   if (!Object.keys(barras).length) el.innerHTML = '<div class="no-data">Sin ventas registradas aún</div>';
   else el.innerHTML = Object.entries(barras).sort((a,b)=>b[1].total-a[1].total).map(([name,d])=>{
     const pct = grandTotal>0 ? Math.round(d.total/grandTotal*100) : 0;
     const methods = Object.entries(d.byMethod).map(([m,v])=>`<span class="method-tag">${esc(m)}: ${fmt(v)}</span>`).join('');
-    return `<div class="barra-card"><div class="barra-card-top"><div class="barra-name">${esc(name)}</div><div class="barra-pct">${pct}%</div></div><div class="barra-total">${fmt(d.total)}</div><div class="barra-bar-track"><div class="barra-bar-fill" style="width:${pct}%"></div></div><div class="barra-meta">${d.count} ventas</div><div class="methods-row">${methods}</div></div>`;
+    return `<div class="barra-card"><div class="barra-card-top"><div class="barra-name">${esc(name)}</div><div class="barra-pct">${pct}%</div></div><div class="barra-total">${fmt(d.total)}</div><div class="barra-bar-track"><div class="barra-bar-fill" style="width:${pct}%"></div></div>${VIEW ? '' : operatorBox(name)}<div class="barra-meta">${d.count} ventas</div><div class="methods-row">${methods}</div></div>`;
   }).join('');
 
   // Opciones del filtro de barras
@@ -435,6 +660,24 @@ function renderSales(){
   sel.value = names.includes(cur) ? cur : '';
 
   renderFeed();
+}
+
+// ── QUIÉN ESTÁ EN CADA CAJA ──
+const hhmm = t => t ? new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}) : '—';
+function presenceOf(name){ return Object.values(ST.barras||{}).find(b => b && b.name === name) || null; }
+function operatorBox(name){
+  const b = presenceOf(name);
+  if (!b || !b.operador) return '';
+  const on = b.online !== false;
+  const enc = b.rol === 'encargado';
+  // Lo que vendió este operador en su turno actual
+  const desde = b.turnoDesde ? new Date(b.turnoDesde).getTime() : 0;
+  const turno = validSales().filter(s => s.barra === name && s.operador === b.operador && !s.organizer && (!desde || new Date(s.timestamp).getTime() >= desde));
+  const vendido = turno.reduce((a,s)=>a+(s.total||0),0);
+  return `<div class="op-box ${on?'':'off'}">
+    <div class="op-name">👤 ${esc(b.operador)} <span class="op-role ${enc?'enc':''}">${enc?'ENCARGADO':'OPERADOR'}</span></div>
+    <div class="op-meta">${on ? 'EN CAJA desde ' + hhmm(b.turnoDesde) : 'DESCONECTADA · última conexión ' + hhmm(b.lastSeen)} · este turno: ${fmt(vendido)} (${turno.length} ventas)</div>
+  </div>`;
 }
 
 function filteredSales(){
@@ -519,6 +762,7 @@ function renderStock(){
 onValue(ref(db,'vorynq/barras'), snap=>{
   const data=snap.val()||{};
   ST.barras=data;
+  if (!VIEW) renderSales();   // actualizar quién está en cada caja
   const entries=Object.entries(data);
   const el=document.getElementById('barrasMgmt');
   if(!entries.length){el.innerHTML='<div class="no-data">No hay barras activas registradas</div>';return;}
@@ -526,7 +770,8 @@ onValue(ref(db,'vorynq/barras'), snap=>{
     .map(([key,b])=>{
       const on = b.online !== false;
       const last = b.lastSeen?new Date(b.lastSeen).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'—';
-      return `<div class="mgmt-row"><div><div class="mgmt-name"><span class="online-dot ${on?'on':'off'}"></span>${esc(b.name)}</div><div class="mgmt-meta">${on?'EN LÍNEA':'DESCONECTADA'} · Operador: ${esc(b.operador||'—')} · Última conexión: ${last}</div></div><button class="del-btn" data-key="${esc(key)}" data-name="${esc(b.name)}">🗑 ELIMINAR</button></div>`;
+      const rol = b.rol === 'encargado' ? 'Encargado' : 'Operador';
+      return `<div class="mgmt-row"><div><div class="mgmt-name"><span class="online-dot ${on?'on':'off'}"></span>${esc(b.name)} <span style="font-family:'Syne',sans-serif;font-size:13px;letter-spacing:0;color:var(--gray-light);">· 👤 ${esc(b.operador||'—')}</span></div><div class="mgmt-meta">${on?'EN LÍNEA':'DESCONECTADA'} · ${rol} en caja desde ${hhmm(b.turnoDesde)} · Última conexión: ${last}</div></div><button class="del-btn" data-key="${esc(key)}" data-name="${esc(b.name)}">🗑 ELIMINAR</button></div>`;
     }).join('');
 
   el.querySelectorAll('.del-btn').forEach(btn=>{
@@ -804,11 +1049,12 @@ async function archiveNight(name){
   if (!sales.length && !retiros.length && !arqueos.length) return null;
   const id = 'ev' + Date.now();
   const lastA = latestArqueos(arqueos);
-  const meta = { id, nombre: name, guardado: Date.now(), ...summarize(sales, retiros),
+  const licId = (LICD && LICD.id) || 'sin-licencia';
+  const meta = { id, licId, cliente: (LICD && LICD.cliente) || '', nombre: name, guardado: Date.now(), ...summarize(sales, retiros),
     arqueos: Object.keys(lastA).length, diferenciaCaja: Object.values(lastA).reduce((a,x)=>a+(x.diferencia||0),0) };
   const asObj = arr => { const o={}; arr.forEach((x,i)=>{ o[x.id || ('i'+i)] = x; }); return o; };
-  await set(ref(db,'vorynq/historial/'+id), { meta, sales: asObj(sales), retiros: asObj(retiros), arqueos: asObj(arqueos), products: LIVE.products||{}, stock: LIVE.stock||{} });
-  await set(ref(db,'vorynq/historialIndex/'+id), meta);
+  await set(ref(db,'vorynq/historial/'+licId+'/'+id), { meta, sales: asObj(sales), retiros: asObj(retiros), arqueos: asObj(arqueos), products: LIVE.products||{}, stock: LIVE.stock||{} });
+  await set(ref(db,'vorynq/historialIndex/'+licId+'/'+id), meta);
   return id;
 }
 
@@ -827,7 +1073,12 @@ async function askAndArchive(){
   return true;
 }
 
-onValue(ref(db,'vorynq/historialIndex'), snap=>{ HIST = snap.val()||{}; renderHistList(); });
+// El dueño ve todos los eventos; el cliente solo los de su licencia
+const histPath = e => e.licId ? 'vorynq/historial/'+e.licId+'/'+e.id : 'vorynq/historial/'+e.id;
+const histIdxPath = e => e.licId ? 'vorynq/historialIndex/'+e.licId+'/'+e.id : 'vorynq/historialIndex/'+e.id;
+function flattenHist(v){ const out={}; Object.entries(v||{}).forEach(([k,x])=>{ if(!x) return; if(x.id && x.nombre) out[x.id]=x; else Object.values(x).forEach(e=>{ if(e&&e.id) out[e.id]=e; }); }); return out; }
+if (ROLE === 'owner') onValue(ref(db,'vorynq/historialIndex'), snap=>{ HIST = flattenHist(snap.val()); renderHistList(); });
+else if (LICD && LICD.id) onValue(ref(db,'vorynq/historialIndex/'+LICD.id), snap=>{ HIST = flattenHist({x:snap.val()||{}}); renderHistList(); }, ()=>{});
 
 function renderHistList(){
   const el = document.getElementById('histList');
@@ -838,7 +1089,7 @@ function renderHistList(){
   const h = t => t ? new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}) : '';
   el.innerHTML = `<div class="hist-row head"><span>Evento</span><span style="text-align:right">Recaudado</span><span style="text-align:right">Ventas</span><span style="text-align:right">Ticket prom.</span><span></span></div>` +
     list.map(e=>`<div class="hist-row ${VIEW&&VIEW.id===e.id?'on':''}">
-      <div><div class="rank-name">${esc(e.nombre)}</div><div class="mgmt-meta">${f(e.desde)}${e.desde?' · '+h(e.desde)+' a '+h(e.hasta):''} · ${e.barras||0} barras${e.anuladas?' · '+e.anuladas+' anuladas':''}${e.arqueos?' · caja: '+fmtDiff(e.diferenciaCaja):''}</div>
+      <div><div class="rank-name">${esc(e.nombre)}${ROLE==='owner'&&e.cliente?' <span class="mgmt-meta">· '+esc(e.cliente)+'</span>':''}</div><div class="mgmt-meta">${f(e.desde)}${e.desde?' · '+h(e.desde)+' a '+h(e.hasta):''} · ${e.barras||0} barras${e.anuladas?' · '+e.anuladas+' anuladas':''}${e.arqueos?' · caja: '+fmtDiff(e.diferenciaCaja):''}</div>
         <div class="rank-track"><div class="rank-fill" style="width:${Math.round((e.total||0)/maxT*100)}%"></div></div></div>
       <span class="rank-money">${fmt(e.total)}</span><span class="rank-num">${e.ventas||0}</span><span class="rank-num">${fmt(e.ticketPromedio)}</span>
       <span style="display:flex;gap:4px;justify-content:flex-end;"><button class="hist-btn" data-view="${esc(e.id)}">VER</button><button class="del-btn" data-del="${esc(e.id)}" title="Eliminar">✕</button></span>
@@ -847,8 +1098,8 @@ function renderHistList(){
   el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', async ()=>{
     const e = HIST[b.dataset.del];
     if (!confirm(`¿Eliminar "${e.nombre}" del historial?\n\nNo se puede deshacer.`)) return;
-    await remove(ref(db,'vorynq/historial/'+e.id));
-    await remove(ref(db,'vorynq/historialIndex/'+e.id));
+    await remove(ref(db,histPath(e)));
+    await remove(ref(db,histIdxPath(e)));
     if (VIEW && VIEW.id === e.id) backToLive();
     showToast('✓ EVENTO ELIMINADO','green');
   }));
@@ -856,7 +1107,7 @@ function renderHistList(){
 
 async function openEvent(id){
   try{
-    const data = (await get(ref(db,'vorynq/historial/'+id))).val();
+    const data = (await get(ref(db,histPath(HIST[id]||{id})))).val();
     if (!data){ showToast('⚠ NO SE ENCONTRÓ EL EVENTO',''); return; }
     VIEW = data.meta;
     ST.sales = Object.entries(data.sales||{}).map(([k,v])=>({ ...v, _key:k }));
@@ -896,8 +1147,9 @@ document.getElementById('archiveBtn').addEventListener('click', async ()=>{
 // Descarga TODOS los datos del sistema en un archivo .json.
 // Para restaurarlo: Firebase → Realtime Database → nodo "vorynq" → ⋮ → Importar JSON.
 async function downloadBackup(label){
-  const snap=await get(ref(db,'vorynq'));
-  const data=snap.val()||{};
+  let data={};
+  if (ROLE === 'owner') data=(await get(ref(db,'vorynq'))).val()||{};
+  else for (const k of ['products','stock','config','barras','sales','retiros','arqueos']) { try { data[k]=(await get(ref(db,'vorynq/'+k))).val(); } catch(e) {} }
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download=`underhertz-copia-${label?label+'-':''}${fileStamp()}.json`;

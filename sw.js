@@ -1,7 +1,7 @@
 // UNDERHERTZ — Service worker: permite abrir el sistema sin internet.
 // Páginas: primero intenta internet (para recibir siempre la última versión) y si no hay, usa la copia guardada.
 // Librerías (Firebase, Excel, fuentes): usa la copia guardada y la actualiza cuando hay internet.
-const CACHE = 'underhertz-v2026.11.22';
+const CACHE = 'underhertz-v2026.12.09';
 const PAGES = ['./', './index.html', './underhertz-dashboard.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const LIBS = [
   'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js',

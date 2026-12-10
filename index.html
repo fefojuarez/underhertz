@@ -777,7 +777,7 @@ body {
       <div id="setupPinHint" style="display:none;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gray-light);margin:4px 0 12px;">🔒 Al ingresar se te pide tu PIN personal</div>
 
       <div class="firebase-note" id="setupConn">⏳ CONECTANDO CON EL SERVIDOR…</div>
-      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray);text-align:right;margin-top:6px;">VERSIÓN v2026.12.10</div>
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray);text-align:right;margin-top:6px;">VERSIÓN v2026.12.10-b</div>
 
       <button class="setup-btn" style="margin-top:16px;" onclick="startSession()">INGRESAR AL SISTEMA →</button>
     </div>
@@ -789,7 +789,7 @@ body {
   <div style="display:flex;align-items:center;gap:10px;">
     <div class="top-logo">UH<span>.</span></div>
     <div class="top-barra" id="topBarraName">BARRA 1</div>
-    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gray);white-space:nowrap;" title="Versión del sistema">v2026.12.10</div>
+    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gray);white-space:nowrap;" title="Versión del sistema">v2026.12.10-b</div>
   </div>
   <div class="top-event" id="topEventName">—</div>
   <div style="display:flex;align-items:center;gap:12px;">
@@ -1719,10 +1719,16 @@ async function migrateFromOriginal() {
   _migrating = false;
 }
 
+function syncProductOrder() {
+  if (!isAdminLogged()) { showToast('⚠ INICIÁ SESIÓN EN ⚙ PARA ORDENAR TODAS LAS BARRAS', 'red'); return; }
+  pushProductsToFirebase();
+  showToast('✓ ORDEN APLICADO EN TODAS LAS BARRAS', 'green');
+}
+
 function pushProductsToFirebase() {
   if (!window._firebaseReady) return;
   if (!isAdminLogged()) {
-    if (!pushProductsToFirebase._warned) showToast('El orden se guardó en este equipo. Para todas las barras, ordená desde ⚙ Administración.');
+    if (!pushProductsToFirebase._warned) showToast('ORDEN GUARDADO EN ESTA BARRA · PARA TODAS: ⚙ → "USAR ESTE ORDEN EN TODAS"');
     pushProductsToFirebase._warned = true;
     return;
   }
@@ -3250,6 +3256,10 @@ function renderAdminPanel(el) {
 
       <div class="panel-section">
         <div class="panel-section-title">Productos</div>
+        <div style="font-size:12px;color:var(--gray-light);margin-bottom:10px;line-height:1.5;">
+          Para ordenar la carta: cerrá esta pantalla, arrastrá los productos en la barra (desde ⠿) y volvé acá para aplicar ese orden en todas las barras.
+        </div>
+        <button class="panel-btn" style="margin-bottom:14px;" onclick="syncProductOrder()">📌 USAR EL ORDEN DE ESTA BARRA EN TODAS</button>
         <div id="adminProductList">
           ${products.map(p => `
             <div class="prod-row" style="flex-direction:column;align-items:stretch;gap:10px;" id="prodrow-${p.id}">

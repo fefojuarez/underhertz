@@ -246,7 +246,7 @@ body.readonly #zeroSalesBtn,body.readonly #resetBtn,body.readonly #zeroStockBtn,
     <div class="live-badge" id="liveBadge"><div class="live-dot"></div><span id="liveText">CONECTANDO</span></div>
     <div style="display:flex;align-items:center;gap:14px;">
       <div class="session-box"><span id="sessionEmail"></span><button id="logoutBtn">CERRAR SESIÓN</button></div>
-      <div style="text-align:right;"><div class="top-time" id="lastUpdate">Conectando...</div><div class="top-time" style="color:var(--gray);">v2026.12.09</div></div>
+      <div style="text-align:right;"><div class="top-time" id="lastUpdate">Conectando...</div><div class="top-time" style="color:var(--gray);">v2026.12.10</div></div>
     </div>
   </div>
   <div id="roBanner"></div>
@@ -515,6 +515,7 @@ function renderLicBox(){
           <div class="lic-code">${full && full.codigo ? esc(full.codigo) : '—'}</div>
           <div class="lic-actions">
             <button class="hist-btn" id="licCopy">COPIAR CÓDIGO</button>
+            <button class="hist-btn" id="licName">✏ NOMBRE DEL EVENTO</button>
             <button class="hist-btn" id="licExt">+2 HORAS</button>
             <button class="del-btn" id="licEnd">FINALIZAR AHORA</button>
           </div>` : '<div class="mgmt-meta">No hay licencia. Creá una abajo para habilitar el sistema.</div>'}
@@ -544,6 +545,12 @@ function renderLicBox(){
       ${hist.map(l => `<div class="lic-row"><span><b>${esc(l.evento||'')}</b> · ${esc(l.cliente||'')} · ${fmtFH(l.desde)} → ${fmtFH(l.hasta)}</span><span class="mgmt-meta">${esc(l.codigo||'')}</span></div>`).join('')}</div>` : ''}`;
   const $ = id => document.getElementById(id);
   if ($('licCopy')) $('licCopy').onclick = async () => { try { await navigator.clipboard.writeText(full.codigo); showToast('✓ CÓDIGO COPIADO','green'); } catch(e) { prompt('Código del evento:', full.codigo); } };
+  if ($('licName')) $('licName').onclick = async () => {
+    const n = prompt('Nombre del evento (es el que sale en los tickets):', LICD.evento || '');
+    if (n === null || !n.trim()) return;
+    await update(ref(db,'vorynq/licencia'),{evento:n.trim()}); await update(ref(db,'vorynq/licencias/'+LICD.id),{evento:n.trim()});
+    showToast('✓ EVENTO: '+n.trim().toUpperCase(),'green');
+  };
   if ($('licExt')) $('licExt').onclick = async () => { const h = Math.max(LICD.hasta, srvNow()) + 2*3600000; await update(ref(db,'vorynq/licencia'),{hasta:h}); await update(ref(db,'vorynq/licencias/'+LICD.id),{hasta:h}); showToast('✓ EXTENDIDA HASTA '+fmtFH(h).toUpperCase(),'green'); };
   if ($('licEnd')) $('licEnd').onclick = async () => { if (!confirm('¿Finalizar el evento ahora?\n\nLas barras dejan de vender en este momento y el cliente queda en solo lectura 3 días.')) return; const h = srvNow(); await update(ref(db,'vorynq/licencia'),{hasta:h}); await update(ref(db,'vorynq/licencias/'+LICD.id),{hasta:h}); showToast('✓ EVENTO FINALIZADO','green'); };
   el.querySelectorAll('[data-unadm]').forEach(b => b.onclick = async () => { if (!confirm('¿Quitar el acceso a este organizador?')) return; await remove(ref(db,'vorynq/admins/'+b.dataset.unadm)); });

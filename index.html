@@ -777,7 +777,7 @@ body {
       <div id="setupPinHint" style="display:none;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--gray-light);margin:4px 0 12px;">🔒 Al ingresar se te pide tu PIN personal</div>
 
       <div class="firebase-note" id="setupConn">⏳ CONECTANDO CON EL SERVIDOR…</div>
-      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray);text-align:right;margin-top:6px;">VERSIÓN v2026.12.09</div>
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--gray);text-align:right;margin-top:6px;">VERSIÓN v2026.12.10</div>
 
       <button class="setup-btn" style="margin-top:16px;" onclick="startSession()">INGRESAR AL SISTEMA →</button>
     </div>
@@ -789,7 +789,7 @@ body {
   <div style="display:flex;align-items:center;gap:10px;">
     <div class="top-logo">UH<span>.</span></div>
     <div class="top-barra" id="topBarraName">BARRA 1</div>
-    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gray);white-space:nowrap;" title="Versión del sistema">v2026.12.09</div>
+    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--gray);white-space:nowrap;" title="Versión del sistema">v2026.12.10</div>
   </div>
   <div class="top-event" id="topEventName">—</div>
   <div style="display:flex;align-items:center;gap:12px;">
@@ -912,8 +912,9 @@ body {
     </div>
     <div class="pin-body">
       <span class="pin-label">Usuario y contraseña para: <b id="loginMotivo">Administración</b></span>
-      <input class="pf-input" id="loginEmail" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:8px;">
-      <input class="pf-input" id="loginPass" type="password" placeholder="Contraseña" autocomplete="current-password" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:var(--gray-light);margin:-4px 0 10px;line-height:1.5;">Ingresá con tu usuario de organizador del evento.</div>
+      <input class="pf-input" id="loginEmail" type="email" placeholder="Email del organizador" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px;">
+      <input class="pf-input" id="loginPass" type="password" placeholder="Contraseña" autocomplete="new-password" style="margin-bottom:12px;">
       <button class="panel-btn green" id="loginBtn" style="width:100%;" onclick="doAdminLogin()">INGRESAR</button>
       <div class="pin-error" id="loginError"></div>
       <div class="pin-cancel" id="loginLegacy" style="display:none;color:var(--orange);" onclick="legacyAdminLogin()">ENTRAR CON PIN (HASTA ACTIVAR USUARIO Y CONTRASEÑA EN FIREBASE)</div>
@@ -945,9 +946,9 @@ try {
 let SESSION = {
   barra: '',
   operador: '',
-  eventName: 'UNDERHERTZ',
+  eventName: '',
   eventDate: '',
-  eventLocation: 'Aquelarre · General Roca',
+  eventLocation: '',
   organizers: ['Organizador 1', 'Organizador 2'],
   selectedOrg: null,
   paymentMethod: 'efectivo',
@@ -1086,8 +1087,8 @@ function updateSetupMode() {
 }
 document.addEventListener('DOMContentLoaded', () => {
   updateSetupMode();
-  const em = localStorage.getItem('vq_lastEmail');
-  if (em && document.getElementById('loginEmail')) document.getElementById('loginEmail').value = em;
+  // Las barras son equipos compartidos: no se recuerda ningún email de administración
+  try { localStorage.removeItem('vq_lastEmail'); } catch(e) {}
   const last = localStorage.getItem('vq_lastBarra');
   const inp = document.getElementById('barraNameInput');
   if (last && inp && !inp.value) inp.value = last;
@@ -1236,11 +1237,14 @@ function requireAdminLogin(cb, motivo) {
   document.getElementById('loginError').textContent = '';
   document.getElementById('loginPass').value = '';
   document.getElementById('loginOverlay').style.display = 'flex';
-  setTimeout(() => document.getElementById(document.getElementById('loginEmail').value ? 'loginPass' : 'loginEmail').focus(), 50);
+  document.getElementById('loginEmail').value = '';
+  setTimeout(() => document.getElementById('loginEmail').focus(), 50);
 }
 
 function cancelAdminLogin() {
   _adminCb = null;
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPass').value = '';
   document.getElementById('loginOverlay').style.display = 'none';
 }
 
@@ -1253,8 +1257,9 @@ async function doAdminLogin() {
   btn.disabled = true; btn.textContent = 'INGRESANDO…';
   try {
     await window._signIn(email, pass);
-    try { localStorage.setItem('vq_lastEmail', email); } catch(e) {}
     document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPass').value = '';
     const cb = _adminCb; _adminCb = null;
     if (cb) cb();
   } catch (e) {
@@ -1340,14 +1345,15 @@ function enterSession(barra, user, nombre) {
   document.getElementById('topBarraName').textContent = barra.toUpperCase();
 
     const saved = JSON.parse(localStorage.getItem('vq_eventConfig') || '{}');
-    if (saved.eventName) SESSION.eventName = (saved.eventName === 'VORYNQ') ? 'UNDERHERTZ' : saved.eventName;
+    // Nombres de la marca guardados en versiones anteriores no se usan en los tickets
+    if (saved.eventName && !/^(VORYNQ|UNDERHERTZ)$/i.test(saved.eventName)) SESSION.eventName = saved.eventName;
     if (saved.eventDate) SESSION.eventDate = saved.eventDate;
-    if (saved.eventLocation) SESSION.eventLocation = saved.eventLocation;
+    if (saved.eventLocation && saved.eventLocation !== 'Aquelarre · General Roca') SESSION.eventLocation = saved.eventLocation;
     if (saved.organizers) SESSION.organizers = saved.organizers;
     if (saved.lowStock !== undefined) SESSION.lowStock = saved.lowStock;
 
     document.getElementById('topEventName').textContent =
-      SESSION.eventName + (SESSION.eventDate ? ' · ' + SESSION.eventDate : '');
+      ticketTitle() + (SESSION.eventDate ? ' · ' + SESSION.eventDate : '');
 
     updateTotalDisplay();
     renderProducts();
@@ -2149,9 +2155,8 @@ function printTicket(sale) {
   const ticketsHTML = units.map((u, idx) => `
     <div class="ticket-single">
       <div class="ticket-header">
-        <div class="ticket-logo">UNDERHERTZ®</div>
-        <div class="ticket-event">${SESSION.eventName}</div>
-        <div class="ticket-meta">${SESSION.eventDate ? SESSION.eventDate + ' · ' : ''}${SESSION.eventLocation}</div>
+        ${ticketTitle() ? `<div class="ticket-logo">${escHtml(ticketTitle())}</div>` : ''}
+        ${(SESSION.eventDate || SESSION.eventLocation) ? `<div class="ticket-meta">${escHtml([SESSION.eventDate, SESSION.eventLocation].filter(Boolean).join(' · '))}</div>` : ''}
       </div>
       <hr class="ticket-divider">
       <div class="ticket-item">
@@ -2830,6 +2835,11 @@ function doRegistrarRetiro(nombre, monto, nota, user) {
   renderRetiroPanel(document.getElementById('panelContent'));
 }
 
+// Título de los tickets: el nombre del evento (de ⚙ o de la licencia). Nunca la marca del sistema.
+function ticketTitle() {
+  return (SESSION.eventName || '').trim() || (typeof LIC !== 'undefined' && LIC && LIC.evento) || '';
+}
+
 // ── CIERRE DE CAJA Y ARQUEO ──
 // El arqueo compara el efectivo contado con el que debería haber:
 //   esperado = fondo inicial + ventas en efectivo − retiros
@@ -2907,7 +2917,7 @@ function printCierre() {
   const row = (k, v) => '<div class="ticket-item"><span>' + k + '</span><span>' + v + '</span></div>';
   document.getElementById('printArea').innerHTML =
     '<div class="ticket-header">' +
-    '<div class="ticket-logo">UNDERHERTZ®</div>' +
+    (ticketTitle() ? '<div class="ticket-logo">' + escHtml(ticketTitle()) + '</div>' : '') +
     '<div class="ticket-event">CIERRE DE CAJA</div>' +
     '<div class="ticket-meta">' + d.barra + ' · ' + d.dateStr + ' · ' + d.timeStr + '</div>' +
     '<div class="ticket-meta">Cajero: ' + SESSION.operador + '</div>' +
@@ -2933,7 +2943,7 @@ function printCierre() {
       '<div class="ticket-footer">Autorizó: ' + a.autorizadoPor + (a.nota ? '<br>' + a.nota : '') + '</div>' +
       '<hr class="ticket-divider">'
     ) : row('Retiros', money(d.t.retiros)) + '<div class="ticket-footer">Sin arqueo guardado</div><hr class="ticket-divider">') +
-    '<div class="ticket-footer">' + d.eventName + (d.eventDate ? ' · ' + d.eventDate : '') + '</div>';
+    (d.eventDate ? '<div class="ticket-footer">' + escHtml(d.eventDate) + '</div>' : '');
   setTimeout(() => window.print(), 100);
 }
 
@@ -3384,7 +3394,7 @@ function renderAdminPanel(el) {
 }
 
 function saveEventConfig() {
-  SESSION.eventName = document.getElementById('cfgName').value.trim() || 'UNDERHERTZ';
+  SESSION.eventName = document.getElementById('cfgName').value.trim();
   SESSION.eventDate = document.getElementById('cfgDate').value.trim();
   SESSION.eventLocation = document.getElementById('cfgLocation').value.trim();
   SESSION.organizers = document.getElementById('cfgOrgs').value.split(',').map(s => s.trim()).filter(Boolean);
@@ -3406,7 +3416,7 @@ function saveEventConfig() {
   }
 
   document.getElementById('topEventName').textContent =
-    SESSION.eventName + (SESSION.eventDate ? ' · ' + SESSION.eventDate : '');
+    ticketTitle() + (SESSION.eventDate ? ' · ' + SESSION.eventDate : '');
 
   renderOrgBtns();
   showToast('✓ CONFIGURACIÓN GUARDADA', 'green');
